@@ -1,0 +1,68 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama-data:/root/.ollama
+    ports:
+      - "11434:11434"
+    # Uncomment for NVIDIA GPU passthrough (needs nvidia-container-toolkit
+    # on the host; on Docker Desktop for Windows, enable WSL2 GPU support).
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL}
+      OLLAMA_MODEL: ${OLLAMA_MODEL}
+      EBAY_APP_ID: ${EBAY_APP_ID}
+      EBAY_CERT_ID: ${EBAY_CERT_ID}
+      EBAY_DEV_ID: ${EBAY_DEV_ID}
+      EBAY_ENV: ${EBAY_ENV}
+      EBAY_LOOKBACK_DAYS: ${EBAY_LOOKBACK_DAYS}
+      PRICECHARTING_MODE: ${PRICECHARTING_MODE}
+      PRICECHARTING_API_KEY: ${PRICECHARTING_API_KEY}
+      DRIFT_THRESHOLD: ${DRIFT_THRESHOLD}
+      DAILY_RUN_HOUR: ${DAILY_RUN_HOUR}
+      LOG_LEVEL: ${LOG_LEVEL}
+    ports:
+      - "${APP_PORT}:8000"
+
+volumes:
+  postgres-data:
+  ollama-data:

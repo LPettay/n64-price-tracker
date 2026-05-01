@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}n64-price-tracker{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://unpkg.com/htmx.org@2.0.3" defer></script>
+</head>
+<body>
+  <header>
+    <a href="/" class="brand">n64-price-tracker</a>
+    <nav>
+      <a href="/">games</a>
+      <a href="/review">review queue</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <small>open source · MIT · <a href="https://github.com/LPettay/n64-price-tracker">github</a></small>
+  </footer>
+</body>
+</html>

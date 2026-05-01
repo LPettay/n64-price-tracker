@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}n64-price-tracker · home{% endblock %}
+{% block content %}
+  {% if digest %}
+    <section class="digest">
+      <h2>daily digest <small>{{ digest.captured_at.strftime('%Y-%m-%d %H:%M UTC') }}</small></h2>
+      <pre>{{ digest.body_markdown }}</pre>
+    </section>
+  {% else %}
+    <section class="digest empty">
+      <p>No digest yet. Run <code>n64-tracker run</code> or wait for the next scheduled pass.</p>
+    </section>
+  {% endif %}
+
+  {% if review_count %}
+    <p class="banner">{{ review_count }} listing(s) awaiting human review &middot;
+      <a href="/review">open queue &rarr;</a></p>
+  {% endif %}
+
+  <h2>tracked titles ({{ games|length }})</h2>
+  <table class="games">
+    <thead><tr><th>title</th><th>last seen</th><th></th></tr></thead>
+    <tbody>
+      {% for g in games %}
+        <tr>
+          <td><a href="/games/{{ g.slug }}">{{ g.name }}</a></td>
+          <td><small>{{ g.created_at.strftime('%Y-%m-%d') }}</small></td>
+          <td><a href="/games/{{ g.slug }}">view &rarr;</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3"><em>No games seeded yet. Run <code>n64-tracker seed</code>.</em></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

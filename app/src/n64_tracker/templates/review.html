@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}review queue · n64-price-tracker{% endblock %}
+{% block content %}
+  <h2>review queue</h2>
+  <p><small>Listings the classifier wasn't confident about, or that look like reproductions.</small></p>
+  <table>
+    <thead><tr><th>observed</th><th>title</th><th>price</th><th>guessed</th><th>conf</th><th>notes</th></tr></thead>
+    <tbody>
+      {% for li in listings %}
+        <tr>
+          <td><small>{{ li.observed_at.strftime('%Y-%m-%d') }}</small></td>
+          <td>
+            {% if li.url %}<a href="{{ li.url }}" target="_blank" rel="noopener">{{ li.title_text }}</a>
+            {% else %}{{ li.title_text }}{% endif %}
+          </td>
+          <td>${{ '%.2f'|format(li.price_cents / 100) }}</td>
+          <td>{{ li.condition }}</td>
+          <td>{% if li.classifier_confidence %}{{ '%.2f'|format(li.classifier_confidence) }}{% else %}—{% endif %}</td>
+          <td><small>{{ li.classifier_notes or '' }}</small></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6"><em>Queue is empty.</em></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

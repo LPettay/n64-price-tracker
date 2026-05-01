@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ game.name }} · n64-price-tracker{% endblock %}
+{% block content %}
+  <h2>{{ game.name }}</h2>
+
+  <h3>recent snapshots</h3>
+  <table>
+    <thead><tr><th>captured</th><th>source</th><th>condition</th><th>median</th><th>n</th></tr></thead>
+    <tbody>
+      {% for s in snapshots %}
+        <tr>
+          <td><small>{{ s.captured_at.strftime('%Y-%m-%d') }}</small></td>
+          <td>{{ s.source }}</td>
+          <td>{{ s.condition }}</td>
+          <td>{% if s.median_cents %}${{ '%.2f'|format(s.median_cents / 100) }}{% else %}—{% endif %}</td>
+          <td>{{ s.sample_count }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5"><em>No snapshots yet.</em></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>recent listings</h3>
+  <table>
+    <thead><tr><th>observed</th><th>source</th><th>title</th><th>price</th><th>cond</th><th>conf</th></tr></thead>
+    <tbody>
+      {% for li in listings %}
+        <tr {% if li.flagged_for_review %}class="flagged"{% endif %}>
+          <td><small>{{ li.observed_at.strftime('%Y-%m-%d') }}</small></td>
+          <td>{{ li.source }}</td>
+          <td>
+            {% if li.url %}<a href="{{ li.url }}" target="_blank" rel="noopener">{{ li.title_text }}</a>
+            {% else %}{{ li.title_text }}{% endif %}
+          </td>
+          <td>${{ '%.2f'|format(li.price_cents / 100) }}</td>
+          <td>{{ li.condition }}</td>
+          <td>{% if li.classifier_confidence %}{{ '%.2f'|format(li.classifier_confidence) }}{% else %}—{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6"><em>No listings yet.</em></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
